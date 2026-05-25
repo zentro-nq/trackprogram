@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Track Program — Sub-11 / Sub-22</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#080808;color:#f0f0f0;font-family:'Barlow Condensed',sans-serif;overflow-x:hidden}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#111}::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+  .item-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:2px;padding:4px 6px;border-radius:4px;transition:background .15s}
+  .item-row:hover{background:rgba(255,255,255,.04)}
+  .dot{width:4px;height:4px;border-radius:50%;margin-top:7px;flex-shrink:0}
+  .phase-btn{transition:all .2s;cursor:pointer;outline:none}
+  .phase-btn:hover{transform:translateY(-2px)}
+  .day-btn{transition:all .15s;cursor:pointer;outline:none}
+  button{font-family:'Barlow Condensed',sans-serif}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function bm(items){ return {icon:"📊",title:"BENCHMARKS",type:"benchmark",items}; }
+function mc(items){ return {icon:"🔬",title:"MECHANICS",type:"mechanics",items}; }
+function rc(items){ return {icon:"💤",title:"RECOVERY",type:"recovery",items}; }
+
+const phases = [
+  {
+    id:1,label:"PHASE 1",subtitle:"FOUNDATION",months:"MAY – AUG",
+    color:"#22c55e",bg:"#052e16",
+    spikes:"1–2×/week max — Wednesday always, Friday sometimes",
+    liftNote:"Build structural strength base. High volume, moderate intensity. 70–80% 1RM. Rest 2–3 min between sets.",
+    days:[
+      {id:"mon",label:"MON",title:"ACCELERATION + CNS A + LIFT",core:true,spike:false,sections:[
+        {icon:"⚡",title:"CNS A — WARM-UP",note:"Pick 4–6 total",items:["5 for 5 low knee → 2×5 contacts each leg","Hamstring curls fast → 2×8–10 sec","Backward dribbles → 2–3×10–15 yd","ISO lunge hops → 2×8–10/leg","Split squat switches → 2×6–8 reps","Forward fall starts / kneeling starts → 2–3×10–20m","Resisted sprints light → 2–3×15–20m"],optional:["Pogo jumps light 10–15 sec"]},
+        {icon:"🔴",title:"BANDED GLUTE WARM-UP CIRCUIT",note:"5 min before every lift — Phase 1 only",items:["Banded glute bridge — 2×15","Banded clamshells — 2×12/side","Banded lateral walks — 2×10 steps each direction","Banded kickbacks — 2×12/leg"],warmup:true},
+        {icon:"💨",title:"ACCELERATION",note:"Rotate weekly",items:["Block starts: 4×10m","Block starts: 3×20m","2-point starts: 3×20m","Falling starts: 3×20m"]},
+        {icon:"🏋️",title:"LIFT A — LOWER STRENGTH",note:"Rest 2–3 min | 70–80% 1RM",items:["Back Squat — 4×6 @ 75%","Romanian Deadlift (RDL) — 3×8 @ 70% tempo 3-1-1","Tempo RDL — 3×10 @ 60% (3 sec down, 1 pause, 1 up) — hamstring pattern focus","Bulgarian Split Squat — 3×8/leg","Leg Curl (Nordic or machine) — 3×8–10","Standing Calf Raise — 4×12–15","Seated Calf Raise — 3×15","Plank Hold — 3×45 sec"],lift:true},
+        bm(["Time your 20m acceleration from standing start weekly — target 0.05 sec improvement per month","Track back squat 1RM monthly — aim for 1.5× bodyweight by end of Phase 1"]),
+        mc(["Acceleration = shin angle. First 10m your torso should be nearly horizontal, pushing back not up","Drive knee forward and down, not just backward — think 'piston' not 'kick'","Arms pump tight and fast — elbows at 90°, hands relaxed, drive from shoulder"]),
+        rc(["After acceleration work, lie flat 5 min before lifting — let CNS settle","Ice quads and hip flexors post-session if any tightness — this phase builds volume fast"]),
+      ]},
+      {id:"tue",label:"TUE",title:"AEROBIC TEMPO",core:true,spike:false,aerobic:true,sections:[
+        {icon:"🏃",title:"AEROBIC TEMPO — HIGH VOLUME",note:"65–70% effort — controlled, smooth, not racing",items:["8–10 × 100m at 65–70% effort, walk back full recovery","OR 4–6 × 200m at 65–70%, 90 sec rest","Total volume target: 1000–1200m per session","Feel: conversational pace, mechanically clean, zero strain"],aerobic:true},
+        bm(["Tempo 100m should feel controlled — approx 13–14 sec range for sub-11 target athletes","Heart rate should stay under 75% max — if you're gassing, slow down"]),
+        mc(["Tempo is NOT jogging — hold upright sprint posture, high hips, active ground contact","Focus on relaxed arm swing and ankle dorsiflexion — build habits at low intensity that carry to max speed","Every rep should look identical — tempo trains efficiency, not fitness alone"]),
+        rc(["Tuesday is the lowest-stress session of the week — protect it, don't turn it into a workout","Static stretching is appropriate after tempo — hold hip flexors, quads, calves 45+ sec each"]),
+      ]},
+      {id:"wed",label:"WED",title:"MAX VELOCITY + CNS B + LIFT",core:true,spike:true,sections:[
+        {icon:"⚡",title:"CNS B — WARM-UP",note:"Pick 4–6 total",items:["5 for 5 high knee → 2×5 contacts each leg","Wickets → 2–3×20–30m","Dribbles → 2×20m","Leg cycle drill → 1–2×6 reps","Build → Fly 5 yd → 2–3 reps","Walking build → Fly → 2 reps","40% build → max sprint → 2 reps (optional)","Pogo switches → 2×10–15 sec"]},
+        {icon:"🔴",title:"BANDED GLUTE WARM-UP CIRCUIT",note:"5 min before lift",items:["Banded glute bridge — 2×15","Banded clamshells — 2×12/side","Banded lateral walks — 2×10 steps each direction","Banded kickbacks — 2×12/leg"],warmup:true},
+        {icon:"💨",title:"MAX VELOCITY",items:["Fly 10s: 4–5 reps","Fly 20s: 3–4 reps","Sprint-float-sprint: 1–2 reps (optional)"]},
+        {icon:"🏋️",title:"LIFT B — UPPER + POSTERIOR",note:"Rest 90 sec–2 min | Supports posture & arm drive",items:["Barbell Hip Thrust — 4×10 @ 70%","Bench Press or DB Press — 4×8 @ 75%","Bent-Over Row — 4×8","Chin-Ups / Lat Pulldown — 3×8–10","Face Pulls — 3×15","Single-Leg RDL — 3×10/leg","Dead Bug — 3×10/side"],lift:true},
+        bm(["Fly 10m timing — target under 1.00 sec by end of Phase 1 with GPS/radar if available","Hip thrust should hit 1.25× bodyweight for reps by end of August"]),
+        mc(["Max velocity = tall posture. If your torso is leaning forward past 30m, something broke down","Hips MUST be fully extended at toe-off — squeeze glutes, don't let hips drop","Ground contact time should be minimal — think 'pop' off the ground, not 'push'","Head neutral, jaw relaxed — tension in the face bleeds to the shoulders and arms"]),
+        rc(["Wednesday is your hardest CNS day — eat a real meal within 90 min post-session","Sleep 8+ hrs Wednesday night — CNS adaptation happens during sleep, not during training"]),
+      ]},
+      {id:"thu",label:"THU",title:"AEROBIC TEMPO",core:true,spike:false,aerobic:true,sections:[
+        {icon:"🏃",title:"AEROBIC TEMPO — HIGH VOLUME",note:"65–70% effort — identical to Tuesday",items:["8–10 × 100m at 65–70% effort, walk back full recovery","OR 4–6 × 200m at 65–70%, 90 sec rest","Total volume target: 1000–1200m per session","Feel: mechanically clean, same posture as race pace but dialed way back"],aerobic:true},
+        bm(["If Thursday tempo feels harder than Tuesday at same pace, you're under-recovered — cut reps","Track total monthly tempo volume — target 20,000–24,000m aerobic in Phase 1"]),
+        mc(["Thursday is the mirror of Tuesday — use it to audit what broke down mid-week","Record yourself every 2 weeks during tempo — check arm angles, knee lift, posture"]),
+        rc(["This is the bridge between Wednesday's intensity and Friday's volume — protect it","Foam roll IT band, glutes, and calves after Thursday tempo — never skip this in Phase 1","If legs feel dead Thursday, drop to 6×100m and call it — more is not always better here"]),
+      ]},
+      {id:"fri",label:"FRI",title:"SPEED ENDURANCE + PLYOS + LIFT",core:true,spike:false,sections:[
+        {icon:"⚡",title:"PLYOS + DRILLS",note:"Pick 3–4 total",items:["Bounds → 2×20–30m","Resisted bounds → 2×20–25m","Single-leg bounds → 2×15–20m each leg","Hurdle hops → 2–3×5–6 hops","Pogos various → 2×10–15 reps or 8–10 sec","Depth drop → jump (optional) → 2×3–4 reps","Dribble switches → 2×15–25m"]},
+        {icon:"🔴",title:"BANDED GLUTE WARM-UP CIRCUIT",note:"5 min before lift",items:["Banded glute bridge — 2×15","Banded clamshells — 2×12/side","Banded lateral walks — 2×10 steps each direction","Banded kickbacks — 2×12/leg"],warmup:true},
+        {icon:"💨",title:"SPEED ENDURANCE",note:"Rotate weekly — Rest 6–10 min full recovery",items:["120m × 3","150m × 2–3","120–150–120 split runs"]},
+        {icon:"🏋️",title:"LIFT C — LOWER POWER",note:"Rest 2 min | After speed work",items:["Trap Bar Deadlift — 3×5 @ 75% explosive","Front Squat or Goblet Squat — 3×8 @ 65%","Walking Lunge DBs — 3×10/leg","Glute Bridge — 3×12","DB Jump Squat — 3×5 light power focus","Seated Calf Raise — 3×12","Copenhagen Plank — 2×20 sec/side"],lift:true},
+        bm(["150m should feel fast but controlled — if you're dying at 100m, rest is too short or volume too high","Bounds distance — mark landing spots and track improvement month over month"]),
+        mc(["Speed endurance = maintaining mechanics under fatigue. If form breaks, stop that rep","120–150m reps — don't tie up. Relax the face, drop the shoulders at 80m mark","Plyos are about ground reaction speed, not height — quick ankles, not high jumps"]),
+        rc(["Friday is the most fatiguing session of the week — this is by design","Get protein + carbs within 30 min post-session. Minimum 7g carb/kg body weight this day","Saturday is optional and should only happen if Friday's fatigue has genuinely cleared"]),
+      ]},
+      {id:"sat",label:"SAT",title:"OPTIONAL — LIGHT WORK ONLY",core:false,spike:false,opt:true,sections:[
+        {icon:"🟣",title:"PICK ONE BLOCK ONLY",note:"Only if legs feel fresh — never force this day",items:[],header:true},
+        {icon:"⚡",title:"OPTION A — SHORT DRILLS",note:"10–15 min max",items:["Pogos light/fast → 2×10–12 reps","Bounds short → 2×15–20m","Dribble switches → 2×15m"]},
+        {icon:"💨",title:"OPTION B — SHORT SPEED",note:"Only if very fresh",items:["2× 20m build + 20m fly","2× 30m build + 30m fly"]},
+        {icon:"🏋️",title:"OPTION C — ACCESSORY LIFT",note:"Low volume only",items:["Nordics — 3×5","Single-Leg Calf Raise — 3×12/leg","Side Plank — 2×30 sec/side","Pallof Press — 2×12/side"],lift:true},
+        bm(["If you need this day to hit volume targets, your Mon–Fri structure needs adjustment"]),
+        mc(["Saturday work is pattern reinforcement only — nothing new, nothing heavy"]),
+        rc(["Sunday must be full rest in Phase 1 — no exceptions. Adaptations happen on rest days"]),
+      ]},
+    ]
+  },
+  {
+    id:2,label:"PHASE 2",subtitle:"POWER + SPEED",months:"SEP – NOV",
+    color:"#3b82f6",bg:"#0c1a2e",
+    spikes:"2–3×/week — Mon / Wed / Fri",
+    liftNote:"Convert strength into explosive power. Lower reps, higher intensity. 80–90% 1RM. Introduce Olympic derivatives. Rest 3 min+.",
+    days:[
+      {id:"mon",label:"MON",title:"BLOCK STARTS + CNS A + LIFT",core:true,spike:true,sections:[
+        {icon:"⚡",title:"CNS A — WARM-UP",note:"Pick 4–6 total",items:["5 for 5 low knee → 2×5 contacts each leg","Hamstring curls fast → 2×8–10 sec","Backward dribbles → 2–3×10–15 yd","ISO lunge hops → 2×8–10/leg","Split squat switches → 2×6–8 reps","Forward fall starts / kneeling starts → 2–3×10–20m","Resisted sprints light → 2–3×15–20m"],optional:["Pogo jumps light 10–15 sec"]},
+        {icon:"💨",title:"STARTS",items:["Block starts: 4×20m","Block starts: 3×30m","2-point: 2–3×30m"]},
+        {icon:"🏋️",title:"LIFT A — MAX STRENGTH LOWER",note:"Rest 3+ min | 85–90% 1RM",items:["Back Squat — 4×3 @ 87%","Trap Bar Deadlift — 3×3 @ 87%","Bulgarian Split Squat — 3×5/leg heavy","Nordic Hamstring Curl — 3×5","Standing Calf Raise — 4×8 weighted","Jump Shrugs — 3×4 (bar at hang, explosive shrug + rise onto toes — rate of force development)","Weighted Plank — 3×30 sec"],lift:true},
+        bm(["30m block start — target sub-4.0 sec by mid-Phase 2","Back squat should now be at 1.5–1.75× bodyweight — if not, reduce Phase 2 intensity slightly"]),
+        mc(["Block start = explosive hip extension in first 2 steps. If you're standing up too early, add more lean","Jump shrugs — the shrug happens AFTER full hip extension, not instead of it. Sequence matters","Rate of force development is the goal now — every heavy set should be moved with intent to accelerate"]),
+        rc(["Phase 2 lifting is significantly harder on joints — prioritize joint prep (light band work) before each session","Track soreness by muscle group weekly — if hamstrings accumulate soreness, reduce RDL volume"]),
+      ]},
+      {id:"tue",label:"TUE",title:"AEROBIC TEMPO",core:true,spike:false,aerobic:true,sections:[
+        {icon:"🏃",title:"AEROBIC TEMPO — MODERATE VOLUME",note:"70% effort — drop one day vs Phase 1 as lifting intensity rises",items:["6–8 × 100m at 70% effort, walk back recovery","OR 3–4 × 200m at 70%, 90 sec rest","Total volume target: 600–800m per session","Feel: slightly sharper than Phase 1 but still fully controlled"],aerobic:true},
+        bm(["Tempo 100m should feel easier at 70% now that your base is built — this is the signal Phase 1 worked","Volume drops intentionally here — quality over quantity as lifting gets heavier"]),
+        mc(["Use Tuesday tempo to drill the mechanics you're working on Monday and Wednesday","If Monday's block starts revealed a posture issue, address it consciously during Tuesday tempo"]),
+        rc(["Tuesday is now your primary recovery window from Monday's heavy lifting — treat it as active recovery","No Thursday tempo in Phase 2 — that day becomes full rest to protect the system"]),
+      ]},
+      {id:"wed",label:"WED",title:"MAX VELOCITY + CNS B + LIFT",core:true,spike:true,sections:[
+        {icon:"⚡",title:"CNS B — WARM-UP",note:"Pick 4–6 total",items:["5 for 5 high knee → 2×5 contacts each leg","Wickets → 2–3×20–30m","Dribbles → 2×20m","Leg cycle drill → 1–2×6 reps","Build → Fly 5 yd → 2–3 reps","Walking build → Fly → 2 reps","40% build → max sprint → 2 reps (optional)","Pogo switches → 2×10–15 sec"]},
+        {icon:"💨",title:"MAX VELOCITY",items:["Fly 20m: 4–5 reps","Fly 30m: 2–3 reps","Sprint-float-sprint: 2 reps"]},
+        {icon:"🏋️",title:"LIFT B — POWER UPPER",note:"Rest 2–3 min",items:["Power Clean — 4×3 @ 80%","Hang Snatch — 3×3 @ 65% (develop fast rate of force development — elbows high, pull under fast)","Incline Bench Press — 3×5 @ 80%","Weighted Pull-Ups — 4×4–5","Barbell Hip Thrust — 4×5 heavy explosive","Single-Arm DB Row — 3×6/arm","Ab Wheel Rollout — 3×8"],lift:true},
+        bm(["Fly 20m — target under 1.85 sec. Fly 30m — target under 2.85 sec","Power clean should be approaching 70–80% of bodyweight for reps by end of Phase 2"]),
+        mc(["Hang snatch = fastest version of Olympic lifting. If technique breaks, drop weight — never sacrifice bar path","Sprint float sprint — the 'float' is not jogging, it's maintaining 85–90% effort with relaxed muscles","Max velocity arm drive: think about driving the elbow BACK aggressively, not just forward"]),
+        rc(["Hang snatch and power clean are CNS-intensive — this is your heaviest neural day","Post-session contrast shower (hot 2 min / cold 30 sec × 3 cycles) accelerates recovery significantly"]),
+      ]},
+      {id:"thu",label:"THU",title:"FULL REST",core:false,spike:false,rest:true,sections:[
+        {icon:"😴",title:"FULL REST DAY",note:"No training — Phase 2 drops Thursday tempo",items:["No running, no lifting, no drills","Light walking is fine — under 20 min","Foam rolling and static stretching only if desired","Prioritize sleep — 8–9 hrs is the goal"],rest:true},
+        bm(["If you feel the urge to train Thursday, your intensity on other days isn't high enough"]),
+        mc(["Review training footage from the week — Thursday is a good day for video analysis"]),
+        rc(["Full rest day is programmed intentionally — Phase 2 lifting intensity demands it","Target nutrition: 1.6–2.0g protein per kg bodyweight. Today is when the muscle actually builds","Legs should feel noticeably fresher by Friday morning — if not, something else needs adjusting"]),
+      ]},
+      {id:"fri",label:"FRI",title:"SPEED ENDURANCE + ADVANCED PLYOS + LIFT",core:true,spike:true,sections:[
+        {icon:"⚡",title:"ADVANCED PLYOS",note:"Pick 3–4 total",items:["Bounds → 2×25–30m","Resisted bounds light → 2×20–25m","Single-leg bounds → 2×20m each leg","Hurdle hops → 2–3×5–6 hops","Depth drop → jump → 2×3–4 reps","Pogos fast → 2×12–15 reps"]},
+        {icon:"💨",title:"SPEED ENDURANCE",items:["150m × 2–3","OR 120–150 split runs"]},
+        {icon:"🏋️",title:"LIFT C — POWER LOWER / UNILATERAL",note:"Rest 2–3 min | Single-leg emphasis",items:["Hang Power Clean — 4×3 @ 75%","Front Squat — 3×4 @ 80%","Loaded Broad Jump — 3×4 (light hex bar or holding light DBs — replaces DB jump squat)","Reverse Lunge explosive — 3×5/leg","Glute-Ham Raise — 3×5","Single-Leg Calf Raise — 3×12/leg weighted","Copenhagen Plank — 3×20 sec/side"],lift:true},
+        bm(["150m time trial every 3 weeks — should feel challenging but not all-out","Loaded broad jump — track distance each session, expect 5–10 cm improvement monthly"]),
+        mc(["Loaded broad jumps — triple extension (ankle, knee, hip) must be complete. No early arm swing","Speed endurance reps — if splits vary more than 1.5 sec between reps, rest more","Depth drop to jump — absorb in 1 count, explode in 1 count. No pause, no wobble"]),
+        rc(["This is your second-hardest session of the week — full recovery protocol applies","Contrast therapy or cold immersion (if available) within 2 hrs post-session in Phase 2"]),
+      ]},
+      {id:"sat",label:"SAT",title:"OPTIONAL — EXPLOSIVE ACCESSORY",core:false,spike:false,opt:true,sections:[
+        {icon:"🟣",title:"PICK ONE BLOCK ONLY",note:"Only if fresh — bonus not required",items:[],header:true},
+        {icon:"⚡",title:"OPTION A — CNS DRILLS",items:["Single-leg bounds → 2×20m each leg","Hurdle hops → 2×5–6 hops","Dribble switches → 2×15–20m"]},
+        {icon:"💨",title:"OPTION B — SHORT SPEED",note:"Only if very fresh",items:["2× 30m build + 30m fly","Optional: 1×120m relaxed"]},
+        {icon:"🏋️",title:"OPTION C — EXPLOSIVE ACCESSORY",note:"Low volume only",items:["Jump Squat bar or DB — 3×4","Depth Drop to Broad Jump — 3×4","Nordic Hamstring Curl — 3×4"],lift:true},
+        bm(["Saturday optional work should only happen if Monday–Friday were executed well"]),
+        mc(["Use Option A only when the goal is CNS priming, not fatigue accumulation"]),
+        rc(["Phase 2 Saturday is genuinely optional — many athletes improve faster by skipping this day"]),
+      ]},
+    ]
+  },
+  {
+    id:3,label:"PHASE 3",subtitle:"WINTER MAINTENANCE",months:"DEC – FEB",
+    color:"#a78bfa",bg:"#0f0a1e",
+    spikes:"1–2×/week max",
+    liftNote:"Preserve strength and power built in Phases 1–2. Reduce volume ~20%, keep intensity up. No new PRs needed.",
+    days:[
+      {id:"mon",label:"MON",title:"SHORT ACCELERATION + CNS A + LIFT",core:true,spike:false,sections:[
+        {icon:"⚡",title:"CNS A — WARM-UP",note:"Pick 4–6 total",items:["5 for 5 low knee → 2×5 contacts each leg","Hamstring curls fast → 2×8–10 sec","Backward dribbles → 2–3×10–15 yd","ISO lunge hops → 2×8–10/leg","Split squat switches → 2×6–8 reps","Forward fall starts / kneeling starts → 2–3×10–20m","Resisted sprints light → 2–3×15–20m"],optional:["Pogo jumps light 10–15 sec"]},
+        {icon:"💨",title:"ACCELERATION",items:["Block starts: 6–8×10–20m","Falling starts: 3×20m"]},
+        {icon:"🏋️",title:"LIFT A — MAINTAIN LOWER STRENGTH",note:"Rest 2–3 min | 82–87% 1RM",items:["Back Squat — 3×4 @ 85%","RDL — 3×5 @ 80%","Bulgarian Split Squat — 3×5/leg","Nordic Hamstring Curl — 3×4 (keep volume up — critical Phase 3 priority)","Isometric Mid-Thigh Pull Hold — 3×6 sec max effort (push against fixed bar or rack — neural drive, low fatigue)","Standing Calf Raise — 3×10","Plank — 2×45 sec"],lift:true},
+        bm(["Strength levels should hold within 5% of Phase 2 peak — if dropping more, add one heavy set back","Isometric mid-thigh pull — use a scale or force plate if available to track peak force output"]),
+        mc(["Isometric holds — 100% intent to move the bar, even though it doesn't move. Neural drive is everything","Back squat technique should now be automatic — use these sets to find any cracks before race season","Winter acceleration — stay short and crisp. 10–20m only. Don't chase distance in the cold"]),
+        rc(["Winter means tighter muscles — extend warm-up to 20 min minimum in cold weather","Vitamin D supplementation (1000–2000 IU) is recommended if you're training indoors through winter"]),
+      ]},
+      {id:"tue",label:"TUE",title:"AEROBIC TEMPO",core:true,spike:false,aerobic:true,sections:[
+        {icon:"🏃",title:"AEROBIC TEMPO — LIGHT VOLUME",note:"65–70% effort — just enough to keep the engine ticking",items:["6 × 100m at 65–70%, relaxed walk-back recovery","OR 15–20 min easy jog if indoors (treadmill or track)","Feel: easy, mechanical, conversational — this is maintenance only","Skip entirely if weather is dangerous or surface is frozen"],aerobic:true},
+        bm(["If 6×100m feels hard, aerobic base is eroding — increase to 8 reps next week","Indoor jog option: maintain 65% HR max throughout. Any higher = too fast"]),
+        mc(["Winter tempo is primarily about keeping sprint mechanics from 'forgetting' during the off-season","Even at 65%, maintain high hips and dorsiflexed ankle contact — don't shuffle"]),
+        rc(["Tuesday in Phase 3 is the gentlest session of the whole program — use it as mental reset","Post-tempo is ideal time for extended hip and quad stretching (60+ sec holds)"]),
+      ]},
+      {id:"wed",label:"WED",title:"SHORT MAX VELOCITY + CNS B + LIFT",core:true,spike:false,sections:[
+        {icon:"⚡",title:"CNS B — WARM-UP",note:"Pick 4–6 total",items:["5 for 5 high knee → 2×5 contacts each leg","Wickets → 2–3×20–30m","Dribbles → 2×20m","Leg cycle drill → 1–2×6 reps","Build → Fly 5 yd → 2–3 reps","Walking build → Fly → 2 reps","Pogo switches → 2×10–15 sec"]},
+        {icon:"💨",title:"MAX VELOCITY",items:["Fly 10s OR 30–60m sprints","Wickets optional if indoors"]},
+        {icon:"🏋️",title:"LIFT B — MAINTAIN UPPER + POWER",note:"Rest 2 min",items:["Power Clean — 3×3 @ 80%","Isometric Mid-Thigh Pull Hold — 3×5 sec (neural maintenance before Olympic work)","Barbell Hip Thrust — 3×5 heavy","Weighted Pull-Ups — 3×4–5","Bench Press — 3×5 @ 80%","Face Pulls — 2×15","Ab Wheel Rollout — 2×8"],lift:true},
+        bm(["Fly 10m time should be within 0.03 sec of Phase 2 peak — if dropping, increase rep count slightly","Power clean — maintain weight from Phase 2. Not the time to push PRs"]),
+        mc(["Isometric mid-thigh pull before power cleans primes the posterior chain neurologically","Short sprint focus in winter — 30–60m only. Max velocity work, not speed endurance","Indoors on Wickets: use tape marks if no actual wickets — stride length maintenance is the goal"]),
+        rc(["Wednesday volume is 20% lower than Phase 2 by design — use that saved energy for recovery quality","If racing resumes in late February, start reducing Wednesday volume further 4 weeks out"]),
+      ]},
+      {id:"thu",label:"THU",title:"FULL REST",core:false,spike:false,rest:true,sections:[
+        {icon:"😴",title:"FULL REST DAY",note:"Full rest continues from Phase 2 — no tempo Thursday",items:["No running, no lifting, no drills","Light walking, light mobility work only","Foam rolling glutes, hamstrings, calves recommended","Sleep quality is the primary performance variable this day"],rest:true},
+        bm(["Energy levels on Friday morning are the true benchmark for Thursday's rest quality"]),
+        mc(["Use Thursday to watch race footage from the previous season — identify mechanical targets for Phase 4"]),
+        rc(["Winter is the hardest phase for rest discipline — resist the urge to add casual workouts","Sleep in a cool room (65–68°F) — cold room sleep quality is measurably better for athletic recovery"]),
+      ]},
+      {id:"fri",label:"FRI",title:"LIGHT SPEED ENDURANCE + PLYOS + LIFT",core:true,spike:false,sections:[
+        {icon:"⚡",title:"LIGHT PLYOS",note:"Pick 2–3 only",items:["Pogos light/fast → 2×10–12 reps","Bounds short → 2×15–20m","Dribble switches → 2×15m"]},
+        {icon:"💨",title:"SPEED ENDURANCE (LIGHT)",items:["120m × 2–3","OR 150m × 1–2"]},
+        {icon:"🏋️",title:"LIFT C — EXPLOSIVE MAINTENANCE",note:"Rest 2–3 min | Low volume, high intent",items:["Trap Bar Deadlift — 3×3 @ 85% explosive","Front Squat — 3×3 @ 80%","Glute-Ham Raise — 3×5","Power Clean — 3×2–3 @ 78%","Isometric Mid-Thigh Pull Hold — 2×6 sec (finisher — maintain neural signal)","Single-Leg Calf Raise — 3×10/leg"],lift:true},
+        bm(["120m reps — should feel faster than Phase 1 at the same effort level. That's the goal of Phase 2","Trap bar deadlift — aim to maintain Phase 2 weight. Strength loss here will show up in Phase 4 speed"]),
+        mc(["Isometric holds as a finisher — 6 sec max effort into the bar. This is neural, not muscular fatigue","Light plyos in winter — prioritize ground contact speed over height or distance"]),
+        rc(["Phase 3 Friday is lighter than Phases 1–2 by design — use the saved energy for the weekend","End-of-week check: soreness should be 2/10 or less by Sunday morning. If higher, something's off"]),
+      ]},
+      {id:"sat",label:"SAT",title:"OPTIONAL — LIGHT RECOVERY WORK",core:false,spike:false,opt:true,sections:[
+        {icon:"🟣",title:"PICK ONE BLOCK ONLY",note:"Very light — active recovery not training",items:[],header:true},
+        {icon:"⚡",title:"OPTION A — MOBILITY + ACTIVATION",note:"15–20 min",items:["Hip 90/90 holds → 2×60 sec/side","Couch stretch → 2×45 sec/leg","Banded glute walks → 2×15","Light pogos → 1×10"]},
+        {icon:"💨",title:"OPTION B — SHORT STRIDES",note:"Only if very fresh",items:["4–6× 60m at 80% — relaxed, smooth"]},
+        {icon:"🏋️",title:"OPTION C — BODYWEIGHT ACCESSORY",items:["Nordic Hamstring Curl — 2×5","Single-Leg Calf Raise — 2×12/leg","Dead Bug — 2×8/side"],lift:true},
+        bm(["Option A (mobility) is the most valuable Saturday option in Phase 3 — winter stiffness is real"]),
+        mc(["90/90 hip work and couch stretch directly address the hip tightness that shows up in sprint mechanics"]),
+        rc(["Saturday is also useful for addressing any hip pinching or tightness accumulated mid-week","Phase 3 is the best phase to audit and fix mobility limiters before race season begins"]),
+      ]},
+    ]
+  },
+  {
+    id:4,label:"PHASE 4",subtitle:"RACE SHARPENING",months:"FEB – MAR",
+    color:"#f97316",bg:"#1a0a00",
+    spikes:"3×/week — Full race shoes every session",
+    liftNote:"Maintain neural drive only. NO new strength work. Very low volume, high quality. No soreness allowed race week.",
+    days:[
+      {id:"mon",label:"MON",title:"BLOCKS + CNS A + NEURAL LIFT",core:true,spike:true,sections:[
+        {icon:"⚡",title:"CNS A — VERY LIGHT",note:"Pick 2–3 total only",items:["5 for 5 low knee → 2×5 contacts each leg","Hamstring curls fast → 2×8 sec","Forward fall starts → 2×15m","Resisted sprints very light → 2×15m"]},
+        {icon:"💨",title:"BLOCKS",items:["Block starts: 4×10m","Block starts: 3×20m","2-point: 2×30m"]},
+        {icon:"🏋️",title:"LIFT A — NEURAL LOWER",note:"Rest 3 min | Stay fresh — no fatigue | Contrast pairing active",items:["Back Squat — 2×3 @ 85% fast intent → immediately: 10m sprint or broad jump (contrast pair)","Power Clean — 2×2 @ 78%","Nordic Hamstring Curl — 2×4","Isometric Mid-Thigh Pull Hold — 2×5 sec max intent","Single-Leg Calf Raise — 2×8/leg","Plank — 2×30 sec"],lift:true},
+        bm(["Block starts should feel explosive and automatic — if they feel labored, you need more rest, not more work","Contrast pair squat → sprint: the sprint after the heavy set should feel noticeably faster. That's PAP working"]),
+        mc(["Contrast pairing — rest exactly 8–12 min between the squat set and the sprint. Too short = fatigue, too long = PAP fades","Neural lift = intent to move the bar as fast as possible, even at submaximal weights","Block start check: first step should cover 60–70 cm. Less = you're pulling up too early"]),
+        rc(["Phase 4 is about arriving fresh, not getting fitter. If you're sore Monday, back off Wednesday","Race week specifically: drop Monday volume by half. 2 sets becomes 1 set. Freshen, don't train"]),
+      ]},
+      {id:"tue",label:"TUE",title:"AEROBIC TEMPO — DROP RACE WEEK",core:true,spike:false,aerobic:true,sections:[
+        {icon:"🏃",title:"AEROBIC TEMPO — VERY LIGHT STRIDES",note:"65% effort — essentially relaxed strides. Drop entirely race week",items:["4–6 × 100m at 65%, very relaxed — strides essentially","Walk back full recovery — no rush","RACE WEEK: Skip this entirely","Feel: should feel like you barely did anything. If you're tired, you went too hard"],aerobic:true},
+        bm(["These strides should feel easier than Phase 1 tempo — if they feel hard, rest more","Race week Tuesday: skip entirely. This session keeps legs from going flat in non-race weeks only"]),
+        mc(["At 65%, your mechanics should feel natural and automatic — if they don't, that's your cue to drill more","Use Tuesday strides to rehearse your race rhythm mentally — walk through the race in your head each rep"]),
+        rc(["Non-race week: easy strides → ice → done. Total time: 20 min","Race week: Tuesday is pure rest. The aerobic base is built — protect it"]),
+      ]},
+      {id:"wed",label:"WED",title:"MAX VELOCITY + CNS B + LIFT",core:true,spike:true,sections:[
+        {icon:"⚡",title:"CNS B — LIGHT",note:"Pick 2–3 total only",items:["5 for 5 high knee → 2×5 contacts each leg","Wickets → 2×20–30m","Dribbles → 1×20m","Build → Fly 5 yd → 2 reps"]},
+        {icon:"💨",title:"MAX VELOCITY",items:["Fly 10s: 4 reps","60–80m sprints: 2–3 reps"]},
+        {icon:"🏋️",title:"LIFT B — NEURAL UPPER",note:"Rest 3 min | Arm drive maintenance | Contrast pairing active",items:["Barbell Hip Thrust — 2×3 explosive → immediately: 10m sprint or broad jump (contrast pair)","Weighted Pull-Ups — 2×3","Incline DB Press — 2×4 @ 75%","Isometric Mid-Thigh Pull Hold — 2×5 sec","Face Pulls — 2×12"],lift:true},
+        bm(["Fly 10m should feel effortless — if you're straining, frequency is too high this week","Hip thrust contrast pair: the sprint/jump after should feel explosively different. If not, increase thrust weight slightly"]),
+        mc(["Contrast pairing hip thrust → sprint: PAP effect boosts glute activation in the subsequent sprint","60–80m sprints — focus on maintaining top speed through 60–70m mark. That's the race-critical window","Arm drive sharpening: think about the elbow going PAST the hip on the back swing — full range"]),
+        rc(["Wednesday in Phase 4 is light by design — you should leave feeling better than you arrived","Race week Wednesday: cut sprint volume by half. 2 fly 10s only. Keep lift but drop to 1 set each"]),
+      ]},
+      {id:"thu",label:"THU",title:"FULL REST — ESPECIALLY RACE WEEK",core:false,spike:false,rest:true,sections:[
+        {icon:"😴",title:"FULL REST DAY",note:"Pure rest — nothing Thursday. This protects Friday's race model day",items:["Zero training — not even light mobility if you're racing Friday","If not racing: light foam roll and static stretch is fine","Visualize Friday's race model session or upcoming race","Eat well, sleep 9 hrs, elevate legs if possible"],rest:true},
+        bm(["If you feel antsy Thursday, that means training is working — channel it into Friday","Legs should feel springy and light Thursday evening. Flat legs = need more sleep/food not more training"]),
+        mc(["Mental rehearsal: visualize your race from blocks to finish line in real time — proven to improve performance","Review any video from Tuesday/Wednesday — identify one mechanical cue to focus on in the race"]),
+        rc(["Thursday is the single most important rest day in the entire program during race season","No exceptions — anyone suggesting Thursday training during race week is wrong"]),
+      ]},
+      {id:"fri",label:"FRI",title:"RACE MODEL DAY",core:true,spike:true,sections:[
+        {icon:"⚡",title:"DRILLS",note:"Pick 3–4 only — crisp and fast",items:["Pogos fast + crisp → 2×8–10 reps","Bounds → 2×20m","Dribble switches → 2×15m","Hurdle hops → 2×5 hops"]},
+        {icon:"🏁",title:"RACE SIMULATION",items:["120m OR 150m very fast, low volume","OR 2×120m at race rhythm"]},
+        bm(["Race simulation — 120m should hit within 0.3 sec of your 100m PR pace extended. If you're there, you're ready","How you FEEL matters more than the split right now — relaxed fast > tense PR attempt"]),
+        mc(["Race model = simulate every element of race day. Spikes, blocks, starting commands, the whole sequence","If your mechanics break down in the last 20m of a 120, that's what will happen in a real race — fix it now","Race rhythm: think about your 60m transition from acceleration to upright sprint. That's where races are won or lost"]),
+        rc(["Race model day requires 48–72 hrs recovery before competition. Plan race schedule accordingly","Post race model: immediate protein + carbs, legs up for 20 min, no more training that day"]),
+      ]},
+      {id:"sat",label:"SAT",title:"OPTIONAL — RACE WEEK SHARPENING",core:false,spike:false,opt:true,sections:[
+        {icon:"🟣",title:"PICK ONE BLOCK ONLY",note:"Must feel 100% — skip entirely if race is Sunday",items:[],header:true},
+        {icon:"⚡",title:"OPTION A — ACTIVATION DRILLS",note:"10 min max",items:["Pogos fast → 1×10","1–2 short bounds → 1×20m","Dribble switches → 1×15m"]},
+        {icon:"💨",title:"OPTION B — RACE FEEL STRIDES",items:["3–4× 40m at race pace feel — full recovery"]},
+        bm(["If race is Sunday — skip this entirely. Activation drills are only for 2+ days out from competition","Option B strides — if these feel great, you're peaked. If they feel flat, eat more and sleep"]),
+        mc(["Activation only — you're not getting fitter today. You're reminding your nervous system what fast feels like"]),
+        rc(["Race-week Saturday: sleep in, eat a full breakfast, keep stress low — this is performance preparation"]),
+      ]},
+    ]
+  },
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let activePhase = 0;
+let activeDay = 0;
+
+// ─── SECTION TYPE STYLES ──────────────────────────────────────────────────────
+const sectionStyles = {
+  benchmark: { headerBg:'#1a1200', headerBorder:'#3d2d00', cardBorder:'#2a2000', dot:'#d97706', text:'#fbbf24', title:'#f59e0b' },
+  mechanics:  { headerBg:'#001a1a', headerBorder:'#003333', cardBorder:'#002222', dot:'#22d3ee', text:'#67e8f9', title:'#22d3ee' },
+  recovery:   { headerBg:'#0d0d1a', headerBorder:'#1a1a3d', cardBorder:'#111128', dot:'#818cf8', text:'#a5b4fc', title:'#818cf8' },
+};
+
+function render() {
+  const phase = phases[activePhase];
+  const day = phase.days[activeDay];
+
+  document.getElementById('app').innerHTML = `
+    <div style="padding:20px 20px 16px;border-bottom:1px solid #1a1a1a;background:#0a0a0a">
+      <div style="max-width:700px;margin:0 auto">
+        <div style="font-size:10px;letter-spacing:.25em;color:#444;margin-bottom:4px;font-weight:600">ANNUAL TRAINING SYSTEM</div>
+        <div style="font-size:30px;font-weight:900;letter-spacing:.04em;line-height:1;color:#fff">TRACK PROGRAM</div>
+        <div style="font-size:12px;color:#3a3a3a;margin-top:4px;font-family:'Barlow',sans-serif">4-Phase Periodized Sprint · Sub-11 / Sub-22 · Mon–Fri Core + Optional Sat</div>
+      </div>
+    </div>
+
+    <div style="padding:14px 20px;background:#0a0a0a;border-bottom:1px solid #1a1a1a;overflow-x:auto">
+      <div style="display:flex;gap:8px;max-width:700px;margin:0 auto;min-width:max-content">
+        ${phases.map((p,i) => `
+          <button class="phase-btn" onclick="setPhase(${i})" style="padding:9px 14px;background:${activePhase===i?p.color:'#111'};color:${activePhase===i?'#000':'#555'};font-weight:800;font-size:12px;letter-spacing:.08em;border-radius:6px;border:${activePhase===i?'none':'1px solid #222'};cursor:pointer">
+            <div>${p.label}</div>
+            <div style="font-size:9px;opacity:.75">${p.months}</div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div style="padding:18px 20px 14px;background:${phase.bg};border-bottom:1px solid ${phase.color}22">
+      <div style="max-width:700px;margin:0 auto">
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
+          <div style="font-size:26px;font-weight:900;color:${phase.color};letter-spacing:.06em">${phase.subtitle}</div>
+          <div style="font-size:11px;color:${phase.color}77;font-weight:600;letter-spacing:.15em">${phase.months}</div>
+        </div>
+        <div style="margin-top:8px;padding:7px 12px;background:${phase.color}0d;border:1px solid ${phase.color}22;border-radius:6px;font-size:11px;font-family:'Barlow',sans-serif;color:${phase.color}aa;line-height:1.4">
+          <span style="font-weight:800;letter-spacing:.1em;margin-right:6px">🏋️ LIFT GOAL:</span>${phase.liftNote}
+        </div>
+        <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">
+          ${phase.days.map((d,i) => {
+            const hasLift = d.sections.some(s=>s.lift);
+            const isOpt = d.opt, isAerobic = d.aerobic, isRest = d.rest;
+            const active = activeDay===i;
+            let bg, col, border;
+            if(active){
+              if(isOpt){ bg='#333'; col='#aaa'; border='#555'; }
+              else if(isAerobic){ bg=phase.color+'33'; col=phase.color; border=phase.color+'66'; }
+              else if(isRest){ bg='#1a1a1a'; col='#555'; border='#333'; }
+              else{ bg=phase.color; col='#000'; border=phase.color; }
+            } else {
+              if(isOpt){ bg='transparent'; col='#444'; border='#222'; }
+              else if(isAerobic){ bg='transparent'; col=phase.color+'55'; border=phase.color+'22'; }
+              else if(isRest){ bg='transparent'; col='#333'; border='#1a1a1a'; }
+              else{ bg='transparent'; col=phase.color+'88'; border=phase.color+'33'; }
+            }
+            return `<button class="day-btn" onclick="setDay(${i})" style="padding:7px 14px;background:${bg};color:${col};font-weight:800;font-size:14px;letter-spacing:.1em;border-radius:4px;border:1px solid ${border};cursor:pointer">
+              ${d.label}${d.spike?'<span style="margin-left:4px;font-size:10px">👟</span>':''}${hasLift?'<span style="margin-left:3px;font-size:10px">🏋️</span>':''}${isOpt?'<span style="margin-left:4px;font-size:9px;opacity:.6">OPT</span>':''}${isAerobic?'<span style="margin-left:4px;font-size:9px;opacity:.7">🏃</span>':''}${isRest?'<span style="margin-left:4px;font-size:9px;opacity:.5">😴</span>':''}
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div style="padding:18px 20px 60px;max-width:700px;margin:0 auto">
+      <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid ${phase.color}22">
+        <div style="font-size:11px;color:${phase.color}77;letter-spacing:.2em;font-weight:700;margin-bottom:3px">${day.label} — ${day.opt?'OPTIONAL':day.aerobic?'AEROBIC TEMPO':day.rest?'FULL REST':'CORE DAY'}</div>
+        <div style="font-size:20px;font-weight:800;letter-spacing:.05em;color:#f0f0f0;line-height:1.15">${day.title}</div>
+        ${day.opt?`<div style="margin-top:8px;padding:6px 10px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px;font-size:11px;font-family:'Barlow',sans-serif;color:#555">⚠️ Only train Saturday if your legs feel genuinely fresh. When in doubt, rest.</div>`:''}
+        ${day.aerobic?`<div style="margin-top:8px;padding:6px 10px;background:${phase.color}0a;border:1px solid ${phase.color}22;border-radius:6px;font-size:11px;font-family:'Barlow',sans-serif;color:${phase.color}77">🏃 Aerobic tempo — no spikes, no high effort. This day builds the engine that carries your top speed.</div>`:''}
+        ${day.rest?`<div style="margin-top:8px;padding:6px 10px;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px;font-size:11px;font-family:'Barlow',sans-serif;color:#555">😴 Adaptation happens during rest, not training. Protect this day.</div>`:''}
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        ${day.sections.map(s => renderSection(s, phase.color)).join('')}
+      </div>
+
+      <div style="margin-top:18px;padding:10px 14px;background:#0f0f0f;border:1px solid ${phase.color}22;border-radius:8px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:18px">👟</span>
+        <div>
+          <div style="font-size:9px;color:#444;letter-spacing:.2em;font-weight:700;margin-bottom:1px">SPIKES — PHASE ${phase.id}</div>
+          <div style="font-size:12px;font-family:'Barlow',sans-serif;color:#888">${phase.spikes}</div>
+        </div>
+      </div>
+      <div style="margin-top:8px;padding:8px 14px;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:8px;font-size:11px;font-family:'Barlow',sans-serif;color:#3a3a3a">
+        Sun — Full rest always. Tue/Thu aerobic tempo or rest per phase schedule above.
+      </div>
+    </div>
+  `;
+}
+
+function renderSection(s, color) {
+  if (s.header) {
+    return `<div style="padding:10px 14px;background:${color}0a;border:1px dashed ${color}33;border-radius:8px;font-size:12px;font-family:'Barlow',sans-serif;color:${color}99;letter-spacing:.05em">${s.icon} ${s.note}</div>`;
+  }
+
+  const st = s.type;
+  const isLift = s.lift;
+  const isWarmup = s.warmup;
+  const isAerobic = s.aerobic;
+  const isRest = s.rest;
+
+  let headerBg, headerBorder, cardBorder, dotColor, textColor, titleColor;
+
+  if(st === 'benchmark'){
+    const S = sectionStyles.benchmark;
+    headerBg=S.headerBg; headerBorder=S.headerBorder; cardBorder=S.cardBorder; dotColor=S.dot; textColor=S.text; titleColor=S.title;
+  } else if(st === 'mechanics'){
+    const S = sectionStyles.mechanics;
+    headerBg=S.headerBg; headerBorder=S.headerBorder; cardBorder=S.cardBorder; dotColor=S.dot; textColor=S.text; titleColor=S.title;
+  } else if(st === 'recovery'){
+    const S = sectionStyles.recovery;
+    headerBg=S.headerBg; headerBorder=S.headerBorder; cardBorder=S.cardBorder; dotColor=S.dot; textColor=S.text; titleColor=S.title;
+  } else if(isWarmup){
+    headerBg=color+'0a'; headerBorder=color+'1a'; cardBorder=color+'15'; dotColor=color+'66'; textColor='#bbb'; titleColor=color+'bb';
+  } else if(isAerobic){
+    headerBg=color+'12'; headerBorder=color+'25'; cardBorder=color+'20'; dotColor=color+'88'; textColor='#ccc'; titleColor=color;
+  } else if(isRest){
+    headerBg='#111'; headerBorder='#222'; cardBorder='#1a1a1a'; dotColor='#444'; textColor='#555'; titleColor='#444';
+  } else if(isLift){
+    headerBg=color+'18'; headerBorder=color+'33'; cardBorder=color+'44'; dotColor=color+'99'; textColor='#ddd'; titleColor=color;
+  } else {
+    headerBg=color+'0e'; headerBorder=color+'18'; cardBorder=color+'22'; dotColor=color+'55'; textColor='#ccc'; titleColor=color;
+  }
+
+  return `
+    <div style="background:#0f0f0f;border:1px solid ${cardBorder};border-radius:8px;overflow:hidden">
+      <div style="padding:10px 14px;background:${headerBg};border-bottom:1px solid ${headerBorder};display:flex;align-items:flex-start;gap:10px">
+        <span style="font-size:16px;margin-top:1px">${s.icon}</span>
+        <div>
+          <div style="font-size:13px;font-weight:800;letter-spacing:.1em;color:${titleColor}">${s.title}</div>
+          ${s.note?`<div style="font-size:11px;color:#555;font-family:'Barlow',sans-serif;margin-top:1px">${s.note}</div>`:''}
+        </div>
+      </div>
+      ${s.items&&s.items.length>0?`
+      <div style="padding:8px 10px">
+        ${s.items.map(item=>`
+          <div class="item-row">
+            <div class="dot" style="background:${dotColor}"></div>
+            <div style="font-size:13px;font-family:'Barlow',sans-serif;font-weight:${isLift||st?500:400};color:${textColor};line-height:1.5">${item}</div>
+          </div>`).join('')}
+        ${s.optional&&s.optional.length?`
+          <div style="margin-top:6px;padding-top:6px;border-top:1px solid ${color}11">
+            <div style="font-size:10px;color:#444;letter-spacing:.15em;font-weight:700;margin-bottom:3px">OPTIONAL</div>
+            ${s.optional.map(item=>`
+              <div class="item-row">
+                <div class="dot" style="background:#333"></div>
+                <div style="font-size:12px;font-family:'Barlow',sans-serif;color:#555;font-style:italic;line-height:1.5">${item}</div>
+              </div>`).join('')}
+          </div>`:''}
+      </div>`:''}
+    </div>`;
+}
+
+function setPhase(i){ activePhase=i; activeDay=0; render(); }
+function setDay(i){ activeDay=i; render(); }
+
+render();
+</script>
+</body>
+</html>
